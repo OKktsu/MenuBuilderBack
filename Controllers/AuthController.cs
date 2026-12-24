@@ -67,7 +67,7 @@ namespace MenuBuilderBack.Controllers
 
                 var result = await _userManager.CreateAsync(user, model.Password);
                 if (!result.Succeeded)
-                    return BadRequest(result.Errors);
+                    return BadRequest(new { message = string.Join(" ", result.Errors.Select(e => e.Description)) });
 
                 convite.Status = StatusConvite.Aceito;
                 await _context.SaveChangesAsync();
@@ -106,7 +106,7 @@ namespace MenuBuilderBack.Controllers
                 if (!result.Succeeded)
                 {
                     await transaction.RollbackAsync();
-                    return BadRequest(result.Errors);
+                    return BadRequest(new { message = string.Join(" ", result.Errors.Select(e => e.Description)) });
                 }
 
                 await transaction.CommitAsync();

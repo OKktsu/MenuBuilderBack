@@ -10,8 +10,11 @@ namespace MenuBuilderBack.Data
         {
             var optionsBuilder = new DbContextOptionsBuilder<AppDbContext>();
             
-            // Cole sua connection string aqui só para migrations locais
-            optionsBuilder.UseNpgsql("Host=db.ohaxnpoaznfccydasljv.supabase.co;Database=postgres;Username=postgres;Password=1WfCnW9cKWJAT9OS;SSL Mode=Require;Trust Server Certificate=true");
+            // Usada só pelo `dotnet ef`. A connection string vem do ambiente, nunca do código.
+            var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__SupabaseConnection")
+                ?? Environment.GetEnvironmentVariable("SUPABASE_CONNECTION")
+                ?? throw new InvalidOperationException("Defina ConnectionStrings__SupabaseConnection para rodar as migrations.");
+            optionsBuilder.UseNpgsql(connectionString);
 
             return new AppDbContext(optionsBuilder.Options);
         }

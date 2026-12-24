@@ -8,7 +8,7 @@ namespace MenuBuilderBack.Service
 {
     public class PhotoService : IPhotoService
     {
-        private readonly Cloudinary _cloudinary;
+        private readonly Cloudinary? _cloudinary;
         private readonly ILogger<PhotoService> _logger;
 
         private static readonly string[] AllowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif"];
@@ -16,15 +16,29 @@ namespace MenuBuilderBack.Service
 
         public PhotoService(IOptions<CloudinarySettings> config, ILogger<PhotoService> logger)
         {
-            var acc = new Account(config.Value.CloudName, config.Value.ApiKey, config.Value.ApiSecret);
-            _cloudinary = new Cloudinary(acc);
             _logger = logger;
+
+            // Sem credenciais, o construtor do Cloudinary lança exceção e derruba toda rota que injeta
+            // este serviço, mesmo as que não usam imagem. Nesse caso só o envio de fotos fica indisponível.
+            var settings = config.Value;
+            if (string.IsNullOrWhiteSpace(settings.CloudName) ||
+                string.IsNullOrWhiteSpace(settings.ApiKey) ||
+                string.IsNullOrWhiteSpace(settings.ApiSecret))
+            {
+                _logger.LogWarning("Cloudinary não configurado: envio de imagens desativado.");
+                return;
+            }
+
+            _cloudinary = new Cloudinary(new Account(settings.CloudName, settings.ApiKey, settings.ApiSecret));
         }
 
         public async Task<ImageUploadResult> AddPhotoAsync(string base64Image)
         {
             if (string.IsNullOrEmpty(base64Image))
                 return new ImageUploadResult { Error = new Error { Message = "Imagem não fornecida." } };
+
+            if (_cloudinary == null)
+                return new ImageUploadResult { Error = new Error { Message = "O envio de imagens não está disponível no momento. Salve sem a imagem." } };
 
             var mimeType = ExtractMimeType(base64Image);
             if (!AllowedMimeTypes.Contains(mimeType))
@@ -60,6 +74,9 @@ namespace MenuBuilderBack.Service
 
         public async Task<DeletionResult> DeletePhotoAsync(string publicId)
         {
+            if (_cloudinary == null)
+                return new DeletionResult();
+
             var deleteParams = new DeletionParams(publicId);
             return await _cloudinary.DestroyAsync(deleteParams);
         }
