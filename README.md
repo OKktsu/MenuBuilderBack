@@ -2,7 +2,11 @@
 
 API REST em **ASP.NET Core (.NET 10)** do MenuBuilder, um sistema de cardápios digitais acessados por QR Code. Restaurantes atualizam o cardápio pelo painel, sem nova publicação.
 
-Front-end: [MenuBuilderFront](https://github.com/OKktsu/MenuBuilderFront) · [Demo](https://menu-builder-front.vercel.app/login)
+**[Abrir a demonstração](https://menu-builder-front.vercel.app/login)** · entre com `demo@example.com`, senha `demo1234` · [ver o cardápio público](https://menu-builder-front.vercel.app/menu/cantina-do-largo)
+
+![Painel do MenuBuilder com a prévia do cardápio](docs/tela.webp)
+
+Este repositório é a API. O painel em Angular está em [MenuBuilderFront](https://github.com/OKktsu/MenuBuilderFront).
 
 ## O que a API faz
 - Cadastro de empresas, funcionários, cargos e convites
